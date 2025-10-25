@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClickAda.lk — Classifieds Prototype</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --blue:#0E3A67;         /* primary */
+      --blue-600:#0B2F52;
+      --orange:#FFA533;       /* accent */
+      --orange-600:#E68A00;   /* hover */
+      --bg:#F8F9FA;           /* page bg */
+      --text:#212529;         /* main text */
+      --muted:#6B7280;
+      --card:#FFFFFF;
+      --ring: rgba(14,58,103,.15);
+      --shadow: 0 10px 20px rgba(0,0,0,.08);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial,'Noto Sans',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    /* Header / Nav */
+    header{
+      position:sticky; top:0; z-index:50;
+      background:#fff; border-bottom:1px solid #E5E7EB;
+      backdrop-filter:saturate(1.2) blur(6px);
+    }
+    .nav{
+      max-width:1100px; margin:0 auto; padding:12px 18px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .logo-wrap{display:flex; align-items:center; gap:10px}
+    .logo{height:44px; width:auto}
+    .brand{display:flex; flex-direction:column; line-height:1}
+    .brand .name{font-weight:800; color:var(--blue); font-size:18px}
+    .brand .tag{font-size:12px; color:var(--muted)}
+
+    .search{
+      flex:1; display:flex; gap:8px;
+      background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:8px 10px;
+      transition:.2s;
+    }
+    .search:focus-within{box-shadow:0 0 0 6px var(--ring); border-color:#D1D5DB}
+    .search input{
+      flex:1; border:0; outline:0; font-size:14px;
+    }
+    .btn{
+      appearance:none; border:0; cursor:pointer; user-select:none;
+      border-radius:12px; padding:10px 16px; font-weight:600; transition:.2s transform;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:var(--orange); color:#fff; box-shadow:var(--shadow)}
+    .btn-primary:hover{background:var(--orange-600)}
+    .btn-ghost{background:transparent; color:var(--blue)}
+    .btn-ghost:hover{background:#EEF2F7}
+
+    /* Hero */
+    .hero{
+      background:linear-gradient(180deg,#FFFFFF 0%, #EDF1F5 100%);
+      border-bottom:1px solid #E5E7EB;
+    }
+    .hero-wrap{
+      max-width:1100px; margin:0 auto; padding:40px 18px 22px;
+      display:grid; grid-template-columns:1.2fr .8fr; gap:24px;
+    }
+    @media (max-width:900px){ .hero-wrap{grid-template-columns:1fr} }
+    .hero h1{margin:0; color:var(--blue); font-size:clamp(26px,4vw,40px)}
+    .hero p{margin:12px 0 20px; color:#455; font-size:clamp(14px,2vw,18px)}
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+    .chip{
+      padding:8px 12px; border-radius:999px; background:#fff; border:1px solid #E5E7EB; font-size:12px;
+      cursor:pointer; transition:.2s;
+    }
+    .chip.active, .chip:hover{border-color:var(--blue); color:var(--blue); box-shadow:0 6px 18px rgba(14,58,103,.08)}
+    .hero-illu{
+      display:flex; justify-content:center; align-items:center;
+    }
+    .bag{
+      width:180px; height:180px; border-radius:28px; background:#fff; border:1px solid #E5E7EB;
+      box-shadow:var(--shadow); position:relative;
+    }
+    .bag::before{
+      content:''; position:absolute; inset:12px; border-radius:22px; border:2px dashed #D7DBE0;
+    }
+    .bag::after{
+      content:'🛍️'; position:absolute; font-size:76px; left:50%; top:50%; transform:translate(-50%,-50%); filter:saturate(1.2)
+    }
+
+    /* Toolbar */
+    .toolbar{
+      max-width:1100px; margin:10px auto 0; padding:0 18px 14px;
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    }
+    .filters{display:flex; gap:10px; flex-wrap:wrap}
+    select, .input{
+      border:1px solid #E5E7EB; border-radius:10px; padding:9px 12px; background:#fff; font-size:14px;
+    }
+    .input{min-width:200px}
+    .counter{color:var(--muted); font-size:13px}
+
+    /* Grid */
+    .grid{
+      max-width:1100px; margin:0 auto; padding:0 18px 40px;
+      display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+    }
+    @media (max-width:1000px){ .grid{grid-template-columns:repeat(3,1fr)} }
+    @media (max-width:700px){ .grid{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:440px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      background:var(--card); border:1px solid #E5E7EB; border-radius:16px; overflow:hidden; box-shadow:0 6px 14px rgba(0,0,0,.05);
+      transition:.25s transform, .2s box-shadow;
+      display:flex; flex-direction:column;
+    }
+    .card:hover{transform:translateY(-3px); box-shadow:0 14px 30px rgba(0,0,0,.1)}
+    .thumb{aspect-ratio:4/3; width:100%; object-fit:cover; background:#E5E7EB}
+    .card-body{padding:12px}
+    .title{font-size:14px; font-weight:600; line-height:1.35; margin:0 0 6px}
+    .meta{display:flex; justify-content:space-between; align-items:center; gap:8px}
+    .price{font-weight:800; color:var(--blue)}
+    .loc{font-size:12px; color:var(--muted)}
+    .badge{position:absolute; top:10px; left:10px; background:var(--orange); color:#fff; padding:6px 10px; border-radius:999px; font-size:12px; box-shadow:var(--shadow)}
+    .card-actions{display:flex; gap:8px; padding:12px}
+    .btn-sm{padding:8px 12px; border-radius:10px; font-size:12px}
+    .btn-outline{background:#fff; border:1px solid #E5E7EB; color:var(--blue)}
+    .btn-outline:hover{border-color:var(--blue)}
+
+    /* Footer */
+    footer{background:var(--blue); color:#fff; padding:28px 16px; text-align:center}
+    .foot{max-width:1100px; margin:0 auto}
+
+    /* Modal */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:center; justify-content:center; padding:20px}
+    .modal.open{display:flex}
+    .modal-card{width:min(760px,100%); background:#fff; border-radius:16px; overflow:hidden; animation:pop .15s ease-out}
+    .modal-head{display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #E5E7EB}
+    .modal-body{padding:16px}
+    .modal-body img{width:100%; border-radius:12px}
+    @keyframes pop{from{transform:scale(.98); opacity:.6} to{transform:scale(1); opacity:1}}
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="nav">
+      <div class="logo-wrap">
+        <img src="logo.png" alt="ClickAda.lk logo" class="logo">
+        <div class="brand">
+          <span class="name">ClickAda.lk</span>
+          <span class="tag">Sri Lankan Classifieds</span>
+        </div>
+      </div>
+
+      <form class="search" id="searchForm">
+        <input id="q" placeholder="Search cars, phones, houses..." />
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+
+      <button class="btn btn-ghost" id="loginBtn">Login</button>
+      <button class="btn btn-primary">Post Ad</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-wrap">
+      <div>
+        <h1>Buy & Sell smarter in 🇱🇰</h1>
+        <p>Find great deals on vehicles, property, jobs and more. Feature your ad to reach more buyers.</p>
+
+        <div class="chips" id="chips">
+          <span class="chip active" data-cat="all">All</span>
+          <span class="chip" data-cat="Vehicles">Vehicles</span>
+          <span class="chip" data-cat="Property">Property</span>
+          <span class="chip" data-cat="Electronics">Electronics</span>
+          <span class="chip" data-cat="Jobs">Jobs</span>
+          <span class="chip" data-cat="Services">Services</span>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="scrollToGrid()">Explore Ads</button>
+          <button class="btn btn-ghost">How it works</button>
+        </div>
+      </div>
+
+      <div class="hero-illu">
+        <div class="bag" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <select id="district">
+          <option value="">All Districts</option>
+          <option>Colombo</option><option>Gampaha</option><option>Kandy</option>
+          <option>Galle</option><option>Kurunegala</option><option>Jaffna</option>
+        </select>
+        <select id="sort">
+          <option value="featured">Featured first</option>
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price ↑</option>
+          <option value="price-desc">Price ↓</option>
+        </select>
+        <input id="min" class="input" type="number" placeholder="Min Rs." />
+        <input id="max" class="input" type="number" placeholder="Max Rs." />
+        <button class="btn btn-outline btn-sm" id="clear">Clear</button>
+      </div>
+      <div class="counter"><span id="count">0</span> results</div>
+    </div>
+  </section>
+
+  <!-- Grid -->
+  <section id="grid" class="grid"></section>
+
+  <!-- Modal -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="mTitle">Ad</strong>
+        <button class="btn btn-outline btn-sm" id="mClose">Close</button>
+      </div>
+      <div class="modal-body" id="mBody"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="foot">© <span id="year"></span> ClickAda.lk — All Rights Reserved</div>
+  </footer>
+
+<script>
+/* ========= Mock Data ========= */
+const ADS = [
+  {id:'1', title:'Toyota Axio 2015 G Grade', price:4950000, location:'Colombo', category:'Vehicles', featured:true, img:'https://images.unsplash.com/photo-1549924231-f129b911e442?q=80&w=1200&auto=format'},
+  {id:'2', title:'Samsung Galaxy S22 8/256', price:175000, location:'Gampaha', category:'Electronics', featured:false, img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=1200&auto=format'},
+  {id:'3', title:'3BR House for Rent - Kandy', price:120000, location:'Kandy', category:'Property', featured:true, img:'https://images.unsplash.com/photo-1502005229762-cf1b2da7c52f?q=80&w=1200&auto=format'},
+  {id:'4', title:'Graphic Designer (Full-time)', price:0, location:'Colombo', category:'Jobs', featured:false, img:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1200&auto=format'},
+  {id:'5', title:'Honda Dio 2019 – Good Condition', price:345000, location:'Kurunegala', category:'Vehicles', featured:false, img:'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format'},
+  {id:'6', title:'MacBook Air M2 (2023)', price:365000, location:'Galle', category:'Electronics', featured:true, img:'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format'},
+  {id:'7', title:'Tuition – A/L Combined Maths', price:2500, location:'Jaffna', category:'Services', featured:false, img:'https://images.unsplash.com/photo-1553877522-43269d4ea984?q=80&w=1200&auto=format'},
+  {id:'8', title:'Bare Land 20P – Gampaha', price:2450000, location:'Gampaha', category:'Property', featured:false, img:'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?q=80&w=1200&auto=format'},
+  {id:'9', title:'iPhone 13 Blue 128GB', price:215000, location:'Colombo', category:'Electronics', featured:false, img:'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?q=80&w=1200&auto=format'},
+  {id:'10', title:'Nissan Caravan School Van', price:3250000, location:'Kandy', category:'Vehicles', featured:false, img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format'},
+];
+
+/* ========= Helpers ========= */
+const fmt = n => n ? 'Rs. ' + n.toLocaleString('en-LK') : 'Negotiable';
+
+const $ = sel => document.querySelector(sel);
+const grid = $('#grid'), count = $('#count');
+
+/* ========= Render ========= */
+function render(items){
+  grid.innerHTML = items.map(a => `
+    <article class="card" data-id="${a.id}">
+      <div style="position:relative">
+        ${a.featured ? `<span class="badge">Featured</span>` : ''}
+        <img class="thumb" src="${a.img}" alt="${a.title}">
+      </div>
+      <div class="card-body">
+        <h3 class="title">${a.title}</h3>
+        <div class="meta">
+          <div class="price">${fmt(a.price)}</div>
+          <div class="loc">${a.location}</div>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-outline btn-sm" onclick="openAd('${a.id}')">View</button>
+        <button class="btn btn-primary btn-sm">Contact</button>
+      </div>
+    </article>
+  `).join('');
+  count.textContent = items.length;
+}
+
+/* ========= Filters ========= */
+const state = { q:'', cat:'all', district:'', min:'', max:'', sort:'featured' };
+
+function apply(){
+  let items = ADS.filter(a=>{
+    if(state.cat!=='all' && a.category!==state.cat) return false;
+    if(state.district && a.location!==state.district) return false;
+    if(state.q && !(`${a.title} ${a.category}`.toLowerCase().includes(state.q))) return false;
+    if(state.min && a.price < +state.min) return false;
+    if(state.max && a.price > +state.max) return false;
+    return true;
+  });
+
+  switch(state.sort){
+    case 'featured': items.sort((a,b)=>(b.featured-a.featured)||0); break;
+    case 'newest': items = items.reverse(); break; // mock
+    case 'price-asc': items.sort((a,b)=>a.price-b.price); break;
+    case 'price-desc': items.sort((a,b)=>b.price-a.price); break;
+  }
+  render(items);
+}
+
+/* ========= Events ========= */
+$('#searchForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  state.q = ($('#q').value||'').trim().toLowerCase();
+  apply();
+});
+$('#district').addEventListener('change', e=>{ state.district = e.target.value; apply(); });
+$('#sort').addEventListener('change', e=>{ state.sort = e.target.value; apply(); });
+$('#min').addEventListener('input', e=>{ state.min = e.target.value; });
+$('#max').addEventListener('input', e=>{ state.max = e.target.value; });
+
+$('#clear').addEventListener('click', ()=>{
+  state.q=''; state.cat='all'; state.district=''; state.min=''; state.max=''; state.sort='featured';
+  $('#q').value=''; $('#district').value=''; $('#min').value=''; $('#max').value=''; $('#sort').value='featured';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector('.chip[data-cat="all"]').classList.add('active');
+  apply();
+});
+
+document.getElementById('chips').addEventListener('click', e=>{
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  state.cat = chip.dataset.cat;
+  apply();
+});
+
+function scrollToGrid(){ document.getElementById('grid').scrollIntoView({behavior:'smooth'}); }
+
+/* ========= Modal ========= */
+const modal = $('#modal'), mTitle = $('#mTitle'), mBody = $('#mBody'), mClose = $('#mClose');
+function openAd(id){
+  const a = ADS.find(x=>x.id===id); if(!a) return;
+  mTitle.textContent = a.title;
+  mBody.innerHTML = `
+    <img src="${a.img}" alt="${a.title}">
+    <h3 style="margin:14px 0 6px; color:var(--blue)">${fmt(a.price)} — ${a.location}</h3>
+    <p style="color:#475569">Category: ${a.category}${a.featured?' • Featured':''}</p>
+    <p style="margin-top:10px">උසස් තත්වයේ දැන්වීමක්. ClickAda.lk demo UI එකේ preview modal එක. පසුව මෙහි විස්තර, seller contact, report button වගේ දෙවල් දාන්න.</p>
+  `;
+  modal.classList.add('open');
+}
+mClose.addEventListener('click', ()=>modal.classList.remove('open'));
+modal.addEventListener('click', e=>{ if(e.target===modal) modal.classList.remove('open'); });
+
+/* ========= Init ========= */
+document.getElementById('year').textContent = new Date().getFullYear();
+apply();
+</script>
+</body>
+</html>
